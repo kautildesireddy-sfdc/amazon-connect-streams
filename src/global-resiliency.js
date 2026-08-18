@@ -938,7 +938,7 @@
         // clear out last opened timestamp for SAML authentication when there is ACK_TIMEOUT
         connect.core.getPopupManager().clear(connect.MasterTopics.LOGIN_POPUP);
 
-        connect.core._openPopupWithLock(loginUrl, params.loginOptions);
+        connect.core._openPopupWithLock(loginUrl, params.loginOptions, params.iFrameSSOWindow);
       } catch (e) {
         connect.getLog().error('Unable to open the login popup.').withException(e).sendInternalLogToServer();
       }
@@ -967,7 +967,10 @@
 
                 connect.core.getPopupManager().clear(connect.MasterTopics.LOGIN_POPUP);
 
-                if (
+                if (params.iFrameSSOWindow && connect.core.loginWindow) {
+                  document.body.removeChild(connect.core.loginWindow);
+                  connect.core.loginWindow = null;
+                } else if (
                   (params.loginPopupAutoClose || (params.loginOptions && params.loginOptions.autoClose)) &&
                   connect.core.loginWindow
                 ) {

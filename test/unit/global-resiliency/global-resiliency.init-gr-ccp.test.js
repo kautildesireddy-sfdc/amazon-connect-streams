@@ -1247,7 +1247,7 @@ describe('Global Resiliency', () => {
 
         connect.globalResiliency.authenticateAcgr(localParams, localContainerDiv, grProxyConduit);
 
-        expect(openWithLock).toHaveBeenCalledWith(localParams.loginUrl, localParams.loginOptions);
+        expect(openWithLock).toHaveBeenCalledWith(localParams.loginUrl, localParams.loginOptions, undefined);
       });
 
       it('does not open the login popup when loginPopup is explicitly false', () => {

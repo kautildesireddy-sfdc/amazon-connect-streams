@@ -1703,9 +1703,9 @@ connect.core.setSoftphoneUserMediaStream = function (stream) {
     };
   };
 
-  connect.core._openPopupWithLock = function (loginUrl, loginOptions) {
+  connect.core._openPopupWithLock = function (loginUrl, loginOptions, iFrameSSOWindow) {
     const lockName = "connect-login-popup-lock" + loginUrl;
-  
+
     try {
       navigator.locks.request(lockName, {mode: 'exclusive', ifAvailable: true }, async lock => {
         if (!lock) {
@@ -1714,7 +1714,7 @@ connect.core.setSoftphoneUserMediaStream = function (stream) {
         }
         connect.getLog().info("Opening popup window with weblock.").sendInternalLogToServer();
 
-        connect.core.loginWindow = connect.core.getPopupManager().open(loginUrl, connect.MasterTopics.LOGIN_POPUP, loginOptions);
+        connect.core.loginWindow = connect.core.getPopupManager().open(loginUrl, connect.MasterTopics.LOGIN_POPUP, loginOptions, iFrameSSOWindow);
 
         connect.core._shouldHoldPopupLock = true;
 
@@ -1737,7 +1737,7 @@ connect.core.setSoftphoneUserMediaStream = function (stream) {
       connect.getLog().error("Failed to use weblock to open popup. Your browser may be out of date.").withException(e).sendInternalLogToServer();
       
       if (!connect.core.loginWindow){
-        connect.core.loginWindow = connect.core.getPopupManager().open(loginUrl, connect.MasterTopics.LOGIN_POPUP, loginOptions);
+        connect.core.loginWindow = connect.core.getPopupManager().open(loginUrl, connect.MasterTopics.LOGIN_POPUP, loginOptions, iFrameSSOWindow);
       }
     }
   };
@@ -1921,7 +1921,7 @@ connect.core.setSoftphoneUserMediaStream = function (stream) {
         if (params.loginUrl) {
           connect.core.getPopupManager().clear(connect.MasterTopics.LOGIN_POPUP);
         }
-        connect.core._openPopupWithLock(loginUrl, params.loginOptions);
+        connect.core._openPopupWithLock(loginUrl, params.loginOptions, params.iFrameSSOWindow);
       } catch (e) {
         connect.getLog().error("Unable to open the login popup.").withException(e).sendInternalLogToServer();
       }
@@ -1935,7 +1935,10 @@ connect.core.setSoftphoneUserMediaStream = function (stream) {
           connect.core.iframeRefreshTimeout = null;
           connect.core.getPopupManager().clear(connect.MasterTopics.LOGIN_POPUP);
 
-          if ((params.loginPopupAutoClose || (params.loginOptions && params.loginOptions.autoClose)) && connect.core.loginWindow) {
+          if (params.iFrameSSOWindow && connect.core.loginWindow) {
+            document.body.removeChild(connect.core.loginWindow);
+            connect.core.loginWindow = null;
+          } else if ((params.loginPopupAutoClose || (params.loginOptions && params.loginOptions.autoClose)) && connect.core.loginWindow) {
             connect.core.loginWindow.close();
             connect.core.loginWindow = null;
           }

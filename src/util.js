@@ -563,7 +563,15 @@
     this.windowUrls = {};
   };
 
-  connect.PopupManager.prototype.open = function (url, name, options) {
+  connect.PopupManager.prototype.open = function (url, name, options, iFrameSSOWindow) {
+    if (iFrameSSOWindow) {
+      var iframe = document.createElement('iframe');
+      iframe.src = url;
+      document.body.appendChild(iframe);
+      this._setLastOpenedTimestamp(name, connect.now());
+      return iframe;
+    }
+
     var features = '';
     
     if (options) {

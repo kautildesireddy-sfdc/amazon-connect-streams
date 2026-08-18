@@ -842,7 +842,8 @@ describe('connect.core._openPopupWithLock', () => {
     expect(popupOpenSpy).toHaveBeenCalledWith(
       'https://login.example.com',
       connect.MasterTopics.LOGIN_POPUP,
-      { autoClose: true }
+      { autoClose: true },
+      undefined
     );
     expect(connect.core.loginWindow).toBe(loginWindowStub);
   });
